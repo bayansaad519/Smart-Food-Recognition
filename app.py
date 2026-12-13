@@ -41,6 +41,7 @@ with open(os.path.join(MODEL_FOLDER, "config.json"), "r", encoding="utf-8") as f
 model = model_from_json(json.dumps(model_config))
 model.load_weights(os.path.join(MODEL_FOLDER, "model.weights.h5"))
 
+print("MODEL LOADED SUCCESSFULLY", flush=True)
 # Load nutrition data
 with open(os.path.join(DATA_FOLDER, "nutrition.json"), "r", encoding="utf-8") as f:
     nutrition_data = json.load(f)
