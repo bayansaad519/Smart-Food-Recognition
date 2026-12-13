@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Food Recognition</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Smart Food Recognition 🍎</h1>
+
+        <p>
+            Upload a food image and discover its nutritional information.
+        </p>
+
+        <form action="/" method="POST" enctype="multipart/form-data">
+            
+            <input
+                type="file"
+                id="foodImage"
+                name="image"
+                accept="image/*"
+                required
+            >
+
+            <div>
+                <img
+                    id="preview"
+                    src=""
+                    alt="Food preview"
+                    style="display: none;"
+                >
+            </div>
+
+            <br>
+
+            <button type="submit">
+                Recognize Food
+            </button>
+
+        </form>
+
+        {% if message %}
+            <p class="message">{{ message }}</p>
+        {% endif %}
+
+        {% if image_url %}
+            <h2>Uploaded Image</h2>
+            <img
+                src="{{ image_url }}"
+                class="uploaded-image"
+                alt="Uploaded food"
+            >
+        {% endif %}
+{% if food_name %}
+    <h2>Recognition Result</h2>
+    <p>Predicted Food: {{ food_name.replace('_', ' ').title() }}</p>
+    <p>Confidence: {{ "%.2f"|format(confidence) }}%</p>
+{% endif %}
+
+{% if nutrition %}
+    <h2>Nutritional Information (Approx. per 100g)</h2>
+    <p>Calories: {{ nutrition.calories }} kcal</p>
+    <p>Protein: {{ nutrition.protein }} g</p>
+    <p>Carbohydrates: {{ nutrition.carbs }} g</p>
+    <p>Fat: {{ nutrition.fat }} g</p>
+    <p>Note: Nutritional values are estimates.</p>
+{% endif %}
+        <p class="footer">
+            Food Recognition | Nutrition Information
+        </p>
+
+    </div>
+
+    <script>
+        const foodImage = document.getElementById("foodImage");
+        const preview = document.getElementById("preview");
+
+        foodImage.addEventListener("change", function () {
+            const file = this.files[0];
+
+            if (file) {
+                preview.src = URL.createObjectURL(file);
+                preview.style.display = "block";
+            } else {
+                preview.style.display = "none";
+            }
+        });
+    </script>
+
+</body>
+</html>
