@@ -1,0 +1,12 @@
+{
+    "apple_pie": {"calories": 237, "protein": 2.4, "carbs": 34, "fat": 11},
+    "chicken_wings": {"calories": 290, "protein": 27, "carbs": 0, "fat": 19},
+    "french_fries": {"calories": 312, "protein": 3.4, "carbs": 41, "fat": 15},
+    "fried_rice": {"calories": 163, "protein": 4, "carbs": 31, "fat": 3},
+    "hamburger": {"calories": 250, "protein": 17, "carbs": 30, "fat": 9},
+    "ice_cream": {"calories": 207, "protein": 3.5, "carbs": 24, "fat": 11},
+    "pancakes": {"calories": 227, "protein": 6, "carbs": 28, "fat": 10},
+    "pizza": {"calories": 266, "protein": 11, "carbs": 33, "fat": 10},
+    "samosa": {"calories": 262, "protein": 5, "carbs": 31, "fat": 13},
+    "sushi": {"calories": 150, "protein": 6, "carbs": 30, "fat": 1}
+}
