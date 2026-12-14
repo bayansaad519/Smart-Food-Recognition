@@ -7,20 +7,19 @@ import tensorflow as tf
 
 from PIL import Image
 from werkzeug.utils import secure_filename
-from tensorflow.keras.models import model_from_json
 
 app = Flask(__name__)
 
 # Folders
 UPLOAD_FOLDER = os.path.join("static", "uploads")
-MODEL_FOLDER = "model"
+MODEL_FOLDER = "model_tflite"
 DATA_FOLDER = "data"
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
-# Food classes in the same order used during training
+# Food classes
 class_names = [
     "apple_pie",
     "chicken_wings",
@@ -34,16 +33,27 @@ class_names = [
     "sushi"
 ]
 
-# Load the model
-with open(os.path.join(MODEL_FOLDER, "config.json"), "r", encoding="utf-8") as f:
-    model_config = json.load(f)
+# Load TFLite model
+TFLITE_MODEL_PATH = os.path.join(
+    MODEL_FOLDER, "food_model.tflite"
+)
 
-model = model_from_json(json.dumps(model_config))
-model.load_weights(os.path.join(MODEL_FOLDER, "model.weights.h5"))
+interpreter = tf.lite.Interpreter(
+    model_path=TFLITE_MODEL_PATH
+)
+interpreter.allocate_tensors()
 
-print("MODEL LOADED SUCCESSFULLY", flush=True)
+input_details = interpreter.get_input_details()
+output_details = interpreter.get_output_details()
+
+print("TFLITE MODEL LOADED SUCCESSFULLY", flush=True)
+
 # Load nutrition data
-with open(os.path.join(DATA_FOLDER, "nutrition.json"), "r", encoding="utf-8") as f:
+with open(
+    os.path.join(DATA_FOLDER, "nutrition.json"),
+    "r",
+    encoding="utf-8"
+) as f:
     nutrition_data = json.load(f)
 
 
@@ -61,7 +71,16 @@ def predict_food(image_path):
     image_array = np.array(image, dtype=np.float32)
     image_array = np.expand_dims(image_array, axis=0)
 
-    predictions = model.predict(image_array, verbose=0)[0]
+    interpreter.set_tensor(
+        input_details[0]["index"],
+        image_array
+    )
+
+    interpreter.invoke()
+
+    predictions = interpreter.get_tensor(
+        output_details[0]["index"]
+    )[0]
 
     predicted_index = int(np.argmax(predictions))
     food_name = class_names[predicted_index]
